@@ -2,7 +2,11 @@
 defined( 'ABSPATH' ) || exit;
 
 function vg_phone( $value ) {
-	return preg_match( '/^\+?[0-9 ()\-]{4,30}$/D', $value ) ? $value : '';
+	if ( ! is_string( $value ) || ! preg_match( '/^\+?[0-9 ()\-]{4,30}$/D', $value ) ) {
+		return '';
+	}
+	$digits = strlen( preg_replace( '/\D/', '', $value ) );
+	return $digits >= 4 && $digits <= 15 ? $value : '';
 }
 
 function vg_portfolio_settings() {

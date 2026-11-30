@@ -51,35 +51,63 @@ function vg_project_video( $post_id, $key ) {
 	return $attachment && 'video/mp4' === get_post_mime_type( $attachment ) ? wp_get_attachment_url( $attachment ) : '';
 }
 
-function vg_projects() {
-	$posts = get_posts( array(
-		'post_type' => 'project', 'post_status' => 'publish', 'numberposts' => -1,
+const VG_PROJECTS_PER_PAGE = 12;
+
+add_filter( 'query_vars', function ( $vars ) {
+	$vars[] = 'vg_start';
+	return $vars;
+} );
+
+function vg_project_cards( $filters, $offset = 0 ) {
+	$query = array(
+		'post_type' => 'project', 'post_status' => 'publish', 'numberposts' => VG_PROJECTS_PER_PAGE + 1,
 		'orderby' => array( 'menu_order' => 'ASC', 'ID' => 'ASC' ),
-	) );
-	if ( ! $posts && get_theme_mod( 'vg_show_stills', true ) ) {
-		return vg_demo_projects();
-	}
+	) + $filters;
+	do {
+		$posts = get_posts( $query + array( 'offset' => $offset ) );
+		foreach ( $posts as $index => $post ) {
+			$id = $post->ID;
+			$cover_id = absint( get_post_meta( $id, 'vg_cover', true ) );
+			$cover = $cover_id ? wp_get_attachment_image_url( $cover_id, 'large' ) : '';
+			if ( ! $cover ) {
+				$cover_id = get_post_thumbnail_id( $post );
+				$cover = $cover_id ? wp_get_attachment_image_url( $cover_id, 'large' ) : '';
+			}
+			$preview = vg_project_video( $id, 'vg_preview' );
+			$film    = vg_project_video( $id, 'vg_film' );
+			if ( $cover || $preview || $film ) {
+				// Смещение в исходной выборке учитывает и пропущенные записи без медиа.
+				yield $offset + $index => array(
+					'id' => $id, 'title' => get_the_title( $post ), 'category' => get_post_meta( $id, 'vg_category', true ),
+					'cover_id' => $cover ? $cover_id : 0, 'cover' => $cover, 'preview' => $preview, 'film' => $film,
+					'position' => get_post_meta( $id, 'vg_position', true ) ?: 'center', 'demo' => false,
+				);
+			}
+		}
+		$offset += count( $posts );
+	} while ( count( $posts ) === $query['numberposts'] );
+}
+
+function vg_projects( $offset = 0, &$next_offset = null ) {
+	$next_offset = null;
 	$projects = array();
-	$featured = null;
-	foreach ( $posts as $post ) {
-		$id = $post->ID;
-		$cover = wp_get_attachment_image_url( absint( get_post_meta( $id, 'vg_cover', true ) ), 'full' ) ?: get_the_post_thumbnail_url( $post, 'full' );
-		$project = array(
-			'title' => get_the_title( $post ), 'category' => get_post_meta( $id, 'vg_category', true ),
-			'cover' => $cover, 'preview' => vg_project_video( $id, 'vg_preview' ), 'film' => vg_project_video( $id, 'vg_film' ),
-			'position' => get_post_meta( $id, 'vg_position', true ) ?: 'center', 'demo' => false,
-		);
-		if ( ! $project['cover'] && ! $project['preview'] && ! $project['film'] ) {
-			continue;
+	$filters  = array();
+	foreach ( vg_project_cards( array( 'meta_key' => 'vg_featured', 'meta_value' => '1' ) ) as $featured ) {
+		$filters['post__not_in'] = array( $featured['id'] );
+		if ( 0 === $offset ) {
+			$projects[] = $featured;
 		}
-		if ( null === $featured && get_post_meta( $id, 'vg_featured', true ) ) {
-			$featured = $project;
-		} else {
-			$projects[] = $project;
-		}
+		break;
 	}
-	if ( null !== $featured ) {
-		array_unshift( $projects, $featured );
+	foreach ( vg_project_cards( $filters, $offset ) as $index => $project ) {
+		if ( count( $projects ) === VG_PROJECTS_PER_PAGE ) {
+			$next_offset = $index;
+			break;
+		}
+		$projects[] = $project;
+	}
+	if ( ! $projects && 0 === $offset && get_theme_mod( 'vg_show_stills', true ) && ! wp_count_posts( 'project' )->publish ) {
+		return vg_demo_projects();
 	}
 	return $projects;
 }

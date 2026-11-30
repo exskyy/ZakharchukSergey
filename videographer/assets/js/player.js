@@ -37,6 +37,7 @@
 		for (const video of previews) {
 			const card = video.closest('.project-card');
 			observer.observe(card);
+			video.addEventListener('playing', () => video.classList.add('playing'));
 			card.addEventListener('pointerenter', () => updatePreview(video));
 			card.addEventListener('pointerleave', () => updatePreview(video));
 			card.addEventListener('focusin', () => updatePreview(video));
