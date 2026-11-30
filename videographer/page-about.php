@@ -3,17 +3,13 @@ get_header();
 the_post();
 $has_bio  = '' !== trim( get_the_content() );
 $has_photo = has_post_thumbnail();
-$show_mock = get_theme_mod( 'vg_show_stills', true ) && ! $has_photo && ! $has_bio;
 ?>
 <main id="content">
-	<section class="about-layout <?php echo ! $has_photo && ! $show_mock ? 'text-only' : ''; ?>">
+	<section class="about-layout">
 		<?php if ( $has_photo ) : ?>
 			<?php the_post_thumbnail( 'large', array( 'class' => 'portrait' ) ); ?>
-		<?php elseif ( $show_mock ) : ?>
-			<figure class="portrait-placeholder">
-				<img class="portrait" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/portrait.jpg' ) ); ?>" alt="">
-				<figcaption class="eyebrow">Макет портрета</figcaption>
-			</figure>
+		<?php else : ?>
+			<img class="portrait" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/portrait.webp' ) ); ?>" alt="Сергей Захарчук с камерой">
 		<?php endif; ?>
 		<div class="about-copy">
 			<p class="eyebrow"><?php the_title(); ?></p>
@@ -21,9 +17,18 @@ $show_mock = get_theme_mod( 'vg_show_stills', true ) && ! $has_photo && ! $has_b
 			<div class="editor-copy">
 				<?php if ( $has_bio ) : ?>
 					<?php the_content(); ?>
-				<?php elseif ( $show_mock ) : ?>
-					<p>[Краткая биография]</p>
-					<p>[Направления работы и опыт съёмок]</p>
+				<?php else : ?>
+					<p>Помогаю брендам, экспертам и частным клиентам упаковывать их идеи в качественный видеоконтент.</p>
+					<p>Я дипломированный специалист в сфере видеопроизводства. В работе опираюсь на актуальные тренды и академическую базу: законы композиции, света и драматургии.</p>
+					<section class="about-services">
+						<h2 class="eyebrow">Что я предлагаю</h2>
+						<ul>
+							<li>Реализация проекта под ключ: сценарий, режиссура, съёмка и постпродакшн.</li>
+							<li>Более трёх лет опыта коммерческих съёмок.</li>
+							<li>Свой парк современной профессиональной техники без скрытых доплат за базовую аренду.</li>
+							<li>Понятный процесс работы, ответственность за результат и сдача материала точно в срок.</li>
+						</ul>
+					</section>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -33,9 +38,6 @@ $show_mock = get_theme_mod( 'vg_show_stills', true ) && ! $has_photo && ! $has_b
 		'Подход к работе' => get_post_meta( get_the_ID(), 'vg_approach', true ),
 		'Клиенты и сотрудничество' => get_post_meta( get_the_ID(), 'vg_clients', true ),
 	) );
-	if ( ! $details && $show_mock ) {
-		$details = array( 'Подход к работе' => '[О съёмочном процессе]', 'Клиенты и сотрудничество' => '[Список клиентов]' );
-	}
 	?>
 	<?php if ( $details ) : ?>
 		<section class="about-details" aria-label="О работе">
@@ -44,6 +46,6 @@ $show_mock = get_theme_mod( 'vg_show_stills', true ) && ! $has_photo && ! $has_b
 			<?php endforeach; ?>
 		</section>
 	<?php endif; ?>
-	<div class="about-banner <?php echo $show_mock ? 'demo-banner' : ''; ?>"><?php get_template_part( 'template-parts/contact-link' ); ?></div>
+	<div class="about-banner"><?php get_template_part( 'template-parts/contact-link' ); ?></div>
 </main>
 <?php get_footer(); ?>

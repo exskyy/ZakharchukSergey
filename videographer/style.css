@@ -26,6 +26,7 @@ Text Domain: videographer
 
 html {
 	background: var(--bg);
+	scroll-behavior: smooth;
 }
 
 body {
@@ -367,21 +368,6 @@ video {
 	padding: 22px var(--edge) 34px;
 }
 
-.portrait-placeholder {
-	position: relative;
-}
-
-.about-layout.text-only {
-	grid-template-columns: minmax(0, 1fr);
-}
-
-.portrait-placeholder figcaption {
-	position: absolute;
-	bottom: 16px;
-	left: 18px;
-	color: white;
-}
-
 .portrait {
 	width: 100%;
 	aspect-ratio: 1.6;
@@ -413,6 +399,20 @@ video {
 	margin-top: 1em;
 }
 
+.about-services {
+	margin-top: 24px;
+}
+
+.about-services ul {
+	margin-top: 10px;
+	padding-inline-start: 1.25em;
+	list-style: decimal-leading-zero;
+}
+
+.about-services li + li {
+	margin-top: 6px;
+}
+
 .editor-copy a,
 .playback-error a {
 	text-decoration: underline;
@@ -432,16 +432,32 @@ video {
 }
 
 .about-banner {
-	background: var(--surface);
-}
-
-.about-banner.demo-banner {
-	background: #666 url("assets/images/altitude.jpg") center 45% / cover;
-	background-blend-mode: multiply;
+	background-color: var(--surface);
+	background-image: linear-gradient(rgb(0 0 0 / 60%), rgb(0 0 0 / 60%)), url("assets/images/about-banner.webp");
+	background-position: center;
+	background-size: cover;
 }
 
 .about-banner .contact-strip {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-content: center;
+	align-items: baseline;
+	gap: clamp(12px, 2vw, 24px);
 	min-height: clamp(132px, 14vw, 240px);
+}
+
+.about-banner .text-link {
+	gap: clamp(8px, 2vw, 15px);
+	color: #fff;
+	font-size: clamp(12px, 1vw, 14px);
+	font-weight: 600;
+}
+
+@media (max-width: 360px) {
+	.about-banner .contact-strip p {
+		font-size: 18px;
+	}
 }
 
 .contact-page,
@@ -590,6 +606,10 @@ body.player-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
 
 	*,
 	*::before,

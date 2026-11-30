@@ -5,17 +5,25 @@ function vg_phone( $value ) {
 	return preg_match( '/^\+?[0-9 ()\-]{4,30}$/D', $value ) ? $value : '';
 }
 
-add_action( 'customize_register', function ( $customizer ) {
-	$customizer->add_section( 'vg_portfolio', array( 'title' => 'Портфолио видеографа', 'priority' => 30 ) );
-	$settings = array(
-		'vg_name'       => array( 'Имя в шапке и подвале', 'text', 'sanitize_text_field', '' ),
-		'vg_role'       => array( 'Профессия', 'text', 'sanitize_text_field', 'Videographer' ),
-		'vg_email'      => array( 'Контактный email', 'email', 'sanitize_email', '' ),
-		'vg_phone'      => array( 'Телефон', 'text', 'vg_phone', '' ),
-		'vg_telegram'   => array( 'Ссылка на Telegram', 'url', 'esc_url_raw', '' ),
+function vg_portfolio_settings() {
+	return array(
+		'vg_name'        => array( 'Имя в шапке и подвале', 'text', 'sanitize_text_field', 'Сергей Захарчук' ),
+		'vg_role'        => array( 'Профессия', 'text', 'sanitize_text_field', 'Видеограф, режиссёр монтажа' ),
+		'vg_email'       => array( 'Контактный email', 'email', 'sanitize_email', 's_zaxarchuk@bk.ru' ),
+		'vg_phone'       => array( 'Телефон', 'text', 'vg_phone', '+79208169057' ),
+		'vg_telegram'    => array( 'Ссылка на Telegram', 'url', 'esc_url_raw', 'https://t.me/GREY_DOP' ),
+		'vg_instagram'   => array( 'Ссылка на Instagram', 'url', 'esc_url_raw', 'https://www.instagram.com/GREY_DOP/' ),
 		'vg_show_stills' => array( 'Показывать макет, пока нет опубликованных работ', 'checkbox', 'rest_sanitize_boolean', true ),
 	);
-	foreach ( $settings as $name => $options ) {
+}
+
+function vg_portfolio_setting( $name ) {
+	return get_theme_mod( $name, vg_portfolio_settings()[ $name ][3] );
+}
+
+add_action( 'customize_register', function ( $customizer ) {
+	$customizer->add_section( 'vg_portfolio', array( 'title' => 'Портфолио видеографа', 'priority' => 30 ) );
+	foreach ( vg_portfolio_settings() as $name => $options ) {
 		list( $label, $type, $sanitize, $default ) = $options;
 		$customizer->add_setting( $name, array( 'sanitize_callback' => $sanitize, 'default' => $default ) );
 		$customizer->add_control( $name, array( 'label' => $label, 'section' => 'vg_portfolio', 'type' => $type ) );
@@ -23,7 +31,7 @@ add_action( 'customize_register', function ( $customizer ) {
 } );
 
 function vg_name() {
-	return get_theme_mod( 'vg_name' ) ?: '[Имя видеографа]';
+	return vg_portfolio_setting( 'vg_name' ) ?: vg_portfolio_settings()['vg_name'][3];
 }
 
 add_action( 'acf/init', function () {
@@ -42,10 +50,11 @@ add_action( 'acf/init', function () {
 } );
 
 function vg_contacts() {
-	$email    = sanitize_email( get_theme_mod( 'vg_email', '' ) );
-	$phone    = vg_phone( get_theme_mod( 'vg_phone', '' ) );
-	$telegram = esc_url_raw( get_theme_mod( 'vg_telegram', '' ), array( 'http', 'https' ) );
-	$links    = array();
+	$email     = sanitize_email( vg_portfolio_setting( 'vg_email' ) );
+	$phone     = vg_phone( vg_portfolio_setting( 'vg_phone' ) );
+	$telegram  = esc_url_raw( vg_portfolio_setting( 'vg_telegram' ), array( 'http', 'https' ) );
+	$instagram = esc_url_raw( vg_portfolio_setting( 'vg_instagram' ), array( 'http', 'https' ) );
+	$links     = array();
 	if ( is_email( $email ) ) {
 		$links['Email'] = array( $email, 'mailto:' . $email );
 	}
@@ -54,6 +63,9 @@ function vg_contacts() {
 	}
 	if ( $telegram ) {
 		$links['Telegram'] = array( 'Telegram', $telegram );
+	}
+	if ( $instagram ) {
+		$links['Instagram'] = array( 'Instagram', $instagram );
 	}
 	return $links;
 }
