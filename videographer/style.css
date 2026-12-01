@@ -1,11 +1,19 @@
 /*
 Theme Name: Videographer
 Description: Кинематографическое портфолио с локальными обложками и видеоработами.
-Version: 1.1.1
+Version: 1.1.2
 Requires at least: 6.2
 Requires PHP: 7.4
 Text Domain: videographer
 */
+@font-face {
+	font-family: Manrope;
+	src: url("assets/fonts/manrope-variable.ttf") format("truetype");
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+}
+
 :root {
 	color-scheme: dark;
 	--bg: #0d0d0d;
@@ -454,12 +462,18 @@ video {
 	grid-column: 1 / -1;
 }
 
+.about-intro .about-bio,
+.about-intro .about-services {
+	font-family: Manrope, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	font-weight: 400;
+}
+
 .about-intro .about-bio {
 	max-width: none;
 	padding-right: clamp(28px, 4.5vw, 88px);
 	border-right: 1px solid #393939;
 	font-size: clamp(16px, 1vw, 21px);
-	line-height: 1.45;
+	line-height: 1.5;
 }
 
 .editor-copy,
@@ -485,6 +499,10 @@ video {
 	margin-top: 1em;
 }
 
+.about-intro .about-services h2 {
+	font-weight: 700;
+}
+
 .about-services ol {
 	margin: 8px 0 0;
 	padding-left: 0;
@@ -498,7 +516,7 @@ video {
 	align-items: baseline;
 	padding-block: .47em;
 	counter-increment: service;
-	line-height: 1.4;
+	line-height: 1.5;
 }
 
 .about-services li::before {
